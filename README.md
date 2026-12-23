@@ -21,12 +21,17 @@ This project builds a complete speech data normalization and alignment toolkit f
 
 ```mermaid
 flowchart TD
-    IN[Input Layer<br/>Audio Files .wav/.flac + Raw Transcripts .txt] --> AP[Audio Preprocessor<br/>Resampling 16kHz<br/>VAD segmentation<br/>Noise detection<br/>Mel-spectrogram]
-    IN --> TN[Text Normalizer TN/ITN<br/>Number expansion<br/>Abbreviation expansion<br/>Date/time formatting<br/>Currency/measure convert]
-    AP --> FA[Forced Aligner CTC<br/>Word-level timestamps<br/>Confidence scores<br/>Segment boundaries]
-    TN --> FA
-    FA --> QV[Quality Validator<br/>WER/CER computation<br/>Confidence filtering<br/>Alignment QA report]
-    QV --> OUT[Output: ASR-Ready Data<br/>Aligned manifests<br/>Segment-level audio<br/>Quality reports]
+    input["Input Layer<br/>Audio files (.wav / .flac) + Raw transcripts (.txt)"]
+
+    input --> audio["Audio Preprocessor<br/>Resampling (16kHz)<br/>VAD segmentation<br/>Noise detection<br/>Mel-spectrogram"]
+    input --> text["Text Normalizer (TN / ITN)<br/>Number expansion<br/>Abbreviation expansion<br/>Date / time formatting<br/>Currency / measure conversion"]
+
+    audio --> align["Forced Aligner (CTC)<br/>Word-level timestamps<br/>Confidence scores<br/>Segment boundaries"]
+    text --> align
+
+    align --> val["Quality Validator<br/>WER / CER computation<br/>Confidence filtering<br/>Alignment QA report"]
+
+    val --> out["Output: ASR-Ready Data<br/>Aligned manifests<br/>Segment-level audio<br/>Quality reports"]
 ```
 
 ## Quick Start
