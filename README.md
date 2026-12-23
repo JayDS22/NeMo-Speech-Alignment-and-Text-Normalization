@@ -19,43 +19,19 @@ This project builds a complete speech data normalization and alignment toolkit f
 
 ## Architecture
 
-```
-┌─────────────────────────────────────────────────────────┐
-│                    Input Layer                           │
-│  Audio Files (.wav/.flac)  +  Raw Transcripts (.txt)    │
-└──────────────┬──────────────────────┬───────────────────┘
-               │                      │
-               ▼                      ▼
-┌──────────────────────┐  ┌──────────────────────────────┐
-│  Audio Preprocessor  │  │   Text Normalizer (TN/ITN)   │
-│  - Resampling (16kHz)│  │   - Number expansion         │
-│  - VAD segmentation  │  │   - Abbreviation expansion   │
-│  - Noise detection   │  │   - Date/time formatting     │
-│  - Mel-spectrogram   │  │   - Currency/measure convert  │
-└──────────┬───────────┘  └──────────────┬───────────────┘
-           │                             │
-           └──────────┬──────────────────┘
-                      ▼
-        ┌───────────────────────────┐
-        │   Forced Aligner (CTC)    │
-        │   - Word-level timestamps │
-        │   - Confidence scores     │
-        │   - Segment boundaries    │
-        └─────────────┬─────────────┘
-                      ▼
-        ┌───────────────────────────┐
-        │   Quality Validator       │
-        │   - WER/CER computation   │
-        │   - Confidence filtering  │
-        │   - Alignment QA report   │
-        └─────────────┬─────────────┘
-                      ▼
-        ┌───────────────────────────┐
-        │   Output: ASR-Ready Data  │
-        │   - Aligned manifests     │
-        │   - Segment-level audio   │
-        │   - Quality reports       │
-        └───────────────────────────┘
+```mermaid
+flowchart TD
+    input["Input Layer<br/>Audio files (.wav / .flac) + Raw transcripts (.txt)"]
+
+    input --> audio["Audio Preprocessor<br/>Resampling (16kHz)<br/>VAD segmentation<br/>Noise detection<br/>Mel-spectrogram"]
+    input --> text["Text Normalizer (TN / ITN)<br/>Number expansion<br/>Abbreviation expansion<br/>Date / time formatting<br/>Currency / measure conversion"]
+
+    audio --> align["Forced Aligner (CTC)<br/>Word-level timestamps<br/>Confidence scores<br/>Segment boundaries"]
+    text --> align
+
+    align --> val["Quality Validator<br/>WER / CER computation<br/>Confidence filtering<br/>Alignment QA report"]
+
+    val --> out["Output: ASR-Ready Data<br/>Aligned manifests<br/>Segment-level audio<br/>Quality reports"]
 ```
 
 ## Quick Start
